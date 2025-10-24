@@ -6,14 +6,19 @@ import com.aiuta.fashionsdk.Aiuta
 import com.aiuta.fashionsdk.aiuta
 import com.aiuta.fashionsdk.authentication.ApiKeyAuthenticationStrategy
 import com.aiuta.fashionsdk.configuration.aiutaConfiguration
-import com.aiuta.fashionsdk.configuration.defaults.features.defaultAiutaFeatures
+import com.aiuta.fashionsdk.configuration.defaults.features.consent.defaultConsent
+import com.aiuta.fashionsdk.configuration.defaults.features.selector.defaultImagePicker
+import com.aiuta.fashionsdk.configuration.defaults.features.share.defaultShare
+import com.aiuta.fashionsdk.configuration.defaults.features.tryon.defaultTryOn
 import com.aiuta.fashionsdk.configuration.defaults.theme.defaultAiutaUserInterfaceConfiguration
+import com.aiuta.fashionsdk.configuration.features.features
 import com.aiuta.fashionsdk.configuration.features.tryon.cart.handler.AiutaTryOnCartFeatureHandler
 import com.aiuta.fashionsdk.configuration.ui.actions.AiutaUserInterfaceActions
 import com.aiuta.fashionsdk.context.AiutaPlatformContext
 import com.aiuta.fashionsdk.logger.DebugAiutaLogger
 import com.aiuta.fashionsdk.tryon.core.AiutaTryOn
 import com.aiuta.fashionsdk.tryon.core.domain.models.ProductGenerationItem
+import com.mishkav.testaiutasdk.aiuta.semiDefaultOnboarding
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -22,18 +27,26 @@ class AiutaViewModel : ViewModel() {
 
     fun buildAiutaConfiguration(context: AiutaPlatformContext) = aiutaConfiguration {
         aiuta = buildAiuta(context)
+
+        features {
+            semiDefaultOnboarding()
+
+            defaultConsent(termsOfServiceUrl = "https://you-domain.com/you-tos")
+            defaultImagePicker()
+            defaultTryOn(
+                cartHandler = object : AiutaTryOnCartFeatureHandler {
+                    override fun addToCart(productId: String) {
+                        println("CLICK ADD TO CART")
+                    }
+                }
+            )
+            defaultShare()
+        }
+
         defaultAiutaUserInterfaceConfiguration(
             actions = object : AiutaUserInterfaceActions {
                 override fun closeClick() {
                     println("CLICK CLOSE")
-                }
-            },
-        )
-        defaultAiutaFeatures(
-            termsOfServiceUrl = "https://you-domain.com/you-tos",
-            cartHandler = object : AiutaTryOnCartFeatureHandler {
-                override fun addToCart(productId: String) {
-                    println("CLICK ADD TO CART")
                 }
             },
         )
